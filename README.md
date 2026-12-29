@@ -1,4 +1,4 @@
-# Strata / PolyStrata on one Tesla P100: settings, kernels and patches
+# Strata on one Tesla P100: settings, kernels and patches
 
 Everything here was measured on one machine:
 - **GPU:** Tesla P100-PCIE-16GB (GP100, sm_60: no dp4a, no tensor cores). A GTX 750 Ti in the same box is display only.

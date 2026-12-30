@@ -69,7 +69,7 @@ v1–v11 (NariQ bring-up, HFMA2 prefill, pattn, in-place IQ4_NL) were built in e
 
 ---
 
-## Fix locale 30/12/2026 — OOM in cattura grafi MTP (NON upstream)
+## Local patch 2026-12-30 — OOM in MTP graph capture (not upstream)
 
 See PATCH-20261230-oom.md. Summary: `finish_capture` (mtp.cpp) now evicts cached MTP graphs and
 retries on `cudaErrorMemoryAllocation` (verify.cpp #997 pattern), and degrades gracefully

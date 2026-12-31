@@ -2138,6 +2138,13 @@ bool MtpDrafter::draft(int T, const int32_t* tokens, int64_t p, int a, int32_t* 
     const int max_steps = (int) std::min<int64_t>(std::min(max_t_ - 1, max_drafts_), st_.max_cells - (p + a));
     for (int j = 1; j < max_steps; ++j)
         if (!capture_step(j, cp, err)) { if (draft_off_) return true; return false; }   // #OOMFIX-20261230: degraded, not fatal
+    // #OOMFIX-20261231: a retry-after-evict inside a capture's OOM path frees every cached MTP exec (round included),
+    // and only the current graph is re-instantiated afterwards — so any capture done before the eviction is null at
+    // launch time and cudaGraphLaunch answers "invalid argument" (the error seen after "freed N cached MTP graphs").
+    // Re-run the captures once: they early-return when live, so this is a no-op unless something was evicted.
+    if (!capture_round(T, cp, err)) { if (draft_off_) return true; return false; }   // #OOMFIX-20261231
+    for (int j = 1; j < max_steps; ++j)
+        if (!capture_step(j, cp, err)) { if (draft_off_) return true; return false; }
     const Clock::time_point t0 = Clock::now();
     const int64_t NH = g_->n_head;
     auto put = [&](int row, int64_t cell) {
